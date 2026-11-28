@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكتاب التفاعلي للتجويد الميسر - الصف الرابع الابتدائي</title>
+    <!-- استيراد خط تجوال وأميري للقرآن الكريم من جوجل -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- مكتبة Tone.js للمؤثرات الصوتية التفاعلية -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        quran: ['Amiri Quran', 'Amiri', 'serif'],
+                    },
+                    colors: {
+                        azhar: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        gold: {
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .quran-text {
+            font-family: 'Amiri Quran', 'Amiri', serif;
+            line-height: 2.2;
+        }
+        .page-transition {
+            animation: fadeInScale 0.35s ease-out forwards;
+        }
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .book-shadow {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(255,255,255,0.6);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col justify-between selection:bg-azhar-500 selection:text-white">
+
+    <!-- الشريط العلوي للكتاب التفاعلي -->
+    <header class="bg-gradient-to-l from-azhar-900 via-azhar-800 to-azhar-700 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center text-gold-400 text-2xl border border-white/20 shadow-inner">
+                    <i class="fa-solid fa-book-quran"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl tracking-wide flex items-center gap-2">
+                        التجويد الميسر
+                        <span class="text-xs bg-gold-500 text-slate-900 px-2 py-0.5 rounded-full font-bold">تفاعلي</span>
+                    </h1>
+                    <p class="text-xs text-azhar-100">الصف الرابع الابتدائي الأزهري</p>
+                </div>
+            </div>
+
+            <!-- شريط التقدم والنقاط -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <div class="bg-black/20 px-3 py-1.5 rounded-xl flex items-center gap-2 border border-white/10" title="نقاطك في التدريبات">
+                    <i class="fa-solid fa-star text-gold-400 animate-pulse"></i>
+                    <span class="font-bold text-sm" id="score-display">0</span>
+                    <span class="text-xs text-azhar-100 hidden sm:inline">نقطة</span>
+                </div>
+
+                <button onclick="stopSpeech()" id="stop-speech-btn" class="hidden px-2.5 h-9 rounded-xl bg-rose-500 hover:bg-rose-600 text-white items-center gap-1.5 transition text-xs font-bold shadow" title="إيقاف الشرح الصوتي">
+                    <i class="fa-solid fa-stop"></i>
+                    <span class="hidden sm:inline">إيقاف الصوت</span>
+                </button>
+
+                <button onclick="switchVoiceGender()" id="voice-gender-btn" class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 transition text-xs font-bold" title="تغيير صوت المعلم">
+                    <i class="fa-solid fa-user-tie text-gold-400"></i>
+                    <span class="hidden md:inline" id="voice-gender-label">صوت المعلم</span>
+                </button>
+
+                <button onclick="toggleSound()" id="sound-btn" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="تشغيل/كتم المؤثرات والصوت">
+                    <i class="fa-solid fa-volume-high text-sm"></i>
+                </button>
+
+                <button onclick="toggleTocModal()" class="bg-gold-500 hover:bg-gold-400 text-slate-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition flex items-center gap-2">
+                    <i class="fa-solid fa-list-ul"></i>
+                    <span>فهرس الكتاب</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط تقدم القراءة -->
+        <div class="w-full bg-azhar-950 h-1.5">
+            <div id="progress-bar" class="bg-gold-400 h-1.5 transition-all duration-500" style="width: 10%;"></div>
+        </div>
+    </header>
+
+    <!-- الحاوية الرئيسية للكتاب -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 flex flex-col">
+        
+        <!-- بطاقة صفحة الكتاب -->
+        <div id="book-container" class="bg-white rounded-3xl book-shadow border border-slate-200/80 overflow-hidden flex-grow flex flex-col relative">
+            
+            <!-- شريط عنوان الصفحة الداخلي -->
+            <div class="bg-slate-50 border-b border-slate-200/80 px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-500">
+                <span id="chapter-badge" class="font-bold text-azhar-700 bg-azhar-100 px-3 py-1 rounded-full">
+                    غلاف الكتاب
+                </span>
+                <div class="flex items-center gap-3">
+                    <button onclick="speakCurrentPage()" id="speak-page-btn" class="bg-azhar-600 hover:bg-azhar-700 text-white px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span>اسمع شرح الصفحة بالمصري</span>
+                    </button>
+                    <span id="page-indicator" class="font-bold text-slate-600">
+                        صفحة 1 من 10
+                    </span>
+                </div>
+            </div>
+
+            <!-- محتوى الصفحة الديناميكي -->
+            <div id="page-content" class="p-5 sm:p-8 md:p-10 flex-grow page-transition overflow-y-auto">
+                <!-- يتم حقن الصفحات هنا عبر JavaScript -->
+            </div>
+
+            <!-- شريط ترجمة الشرح باللهجة المصرية (يعمل دائماً أثناء الشرح) -->
+            <div id="egyptian-caption-bar" class="hidden bg-amber-50 border-t-2 border-amber-300 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 page-transition">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 animate-bounce">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-extrabold text-amber-800 block">شرح الشيخ مسعود بالعامية المصرية:</span>
+                        <p id="egyptian-caption-text" class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed"></p>
+                    </div>
+                </div>
+                <button onclick="stopSpeech()" class="text-slate-400 hover:text-rose-600 p-1.5" title="إغلاق">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- أزرار التنقل السفلية داخل الكتاب -->
+            <div class="bg-slate-50 border-t border-slate-200 px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
+                <button id="prev-btn" onclick="prevPage()" class="flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-white border-2 border-slate-200 text-slate-700 hover:border-azhar-500 hover:text-azhar-700 disabled:opacity-40 disabled:pointer-events-none transition shadow-sm">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>السابق</span>
+                </button>
+
+                <!-- نقاط الصفحات السريعة -->
+                <div id="dots-container" class="hidden md:flex items-center gap-1.5"></div>
+
+                <button id="next-btn" onclick="nextPage()" class="flex items-center gap-2 px-5 sm:px-7 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-azhar-600 hover:bg-azhar-700 text-white disabled:opacity-40 disabled:pointer-events-none transition shadow-md shadow-azhar-600/20">
+                    <span>التالي</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- نافذة الفهرس المنبثقة -->
+    <div id="toc-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 page-transition">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                <h3 class="text-xl font-extrabold text-azhar-800 flex items-center gap-2">
+                    <i class="fa-solid fa-compass text-gold-500"></i>
+                    فهرس الكتاب التفاعلي
+                </h3>
+                <button onclick="toggleTocModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 hover:text-rose-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="toc-list" class="space-y-2 max-h-[65vh] overflow-y-auto pr-1">
+                <!-- عناصر الفهرس -->
+            </div>
+        </div>
+    </div>
+
+    <!-- صندوق رسائل تنبيه لطيف بدلاً من alert -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 px-5 py-3 rounded-2xl shadow-xl font-bold text-sm text-white transition-all">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-lg"></i>
+        <span id="toast-msg">أحسنت!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. إدارة الصوت والمؤثرات + الناطق باللهجة المصرية المطور
+        // ==========================================
+        let soundEnabled = true;
+        let synth = null;
+        let selectedArabicVoice = null;
+        let voiceGender = 'male'; // 'male' أو 'female'
+        let fallbackAudio = null;
+        window.currentUtterance = null;
+        window.speechQueue = [];
+        window.isSpeakingFallback = false;
+
+        // البحث عن أفضل صوت عربي مصري في المتصفح
+        function loadEgyptianVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || !voices.length) return null;
+
+            const arabicVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+            if (!arabicVoices.length) return null;
+
+            // ترتيب الأولوية للأصوات المصرية (Salma / Shakir / ar-EG)
+            const egVoices = arabicVoices.filter(v =>
+                v.lang.toLowerCase().includes('eg') ||
+                v.name.toLowerCase().includes('egypt') ||
+                v.name.includes('مصر') ||
+                v.name.toLowerCase().includes('salma') ||
+                v.name.toLowerCase().includes('shakir')
+            );
+
+            const pool = egVoices.length ? egVoices : arabicVoices;
+
+            if (voiceGender === 'female') {
+                selectedArabicVoice = pool.find(v => /salma|hoda|laila|mariam|female|woman|زهرة|سلمى|هدى/i.test(v.name)) || pool[0];
+            } else {
+                selectedArabicVoice = pool.find(v => /shakir|tarik|naayf|maged|hamza|male|man|شاكر|طارق|ماجد/i.test(v.name)) || pool[0];
+            }
+            return selectedArabicVoice;
+        }
+
+        if ('speechSynthesis' in window) {
+            loadEgyptianVoice();
+            window.speechSynthesis.onvoiceschanged = loadEgyptianVoice;
+        }
+
+        function switchVoiceGender() {
+            voiceGender = voiceGender === 'male' ? 'female' : 'male';
+            const label = document.getElementById('voice-gender-label');
+            const btn = document.getElementById('voice-gender-btn');
+            if (label) {
+                label.textContent = voiceGender === 'male' ? 'صوت المعلم' : 'صوت المعلمة';
+            }
+            if (btn) {
+                btn.querySelector('i').className = voiceGender === 'male'
+                    ? 'fa-solid fa-user-tie text-gold-400'
+                    : 'fa-solid fa-user-graduate text-gold-400';
+            }
+            loadEgyptianVoice();
+            showToast(voiceGender === 'male' ? 'تم اختيار نبرة المعلم' : 'تم اختيار نبرة المعلمة', 'info');
+            speakCurrentPage();
+        }
+
+        function setSpeakingUI(active, text = '') {
+            const stopBtn = document.getElementById('stop-speech-btn');
+            const captionBar = document.getElementById('egyptian-caption-bar');
+            const captionText = document.getElementById('egyptian-caption-text');
+
+            if (active) {
+                if (stopBtn) {
+                    stopBtn.classList.remove('hidden');
+                    stopBtn.classList.add('flex');
+                }
+                if (captionBar && captionText && text) {
+                    captionText.textContent = text;
+                    captionBar.classList.remove('hidden');
+                }
+            } else {
+                if (stopBtn) {
+                    stopBtn.classList.add('hidden');
+                    stopBtn.classList.remove('flex');
+                }
+            }
+        }
+
+        // تقسيم النص الطويل لجمل قصيرة لضمان عدم توقف الصوت
+        function splitTextToChunks(text) {
+            const rawParts = text.split(/([.!؟!،\n]+)/);
+            const chunks = [];
+            let current = '';
+            for (let part of rawParts) {
+                if ((current + part).length > 140 && current.trim().length > 0) {
+                    chunks.push(current.trim());
+                    current = part;
+                } else {
+                    current += part;
+                }
+            }
+            if (current.trim().length > 0) chunks.push(current.trim());
+            return chunks;
+        }
+
+        // محرك بديل للنطق السحابي باللهجة المصرية إذا لم يكن لدى الجهاز صوت عربي
+        function playCloudEgyptianTTS(chunks, index = 0) {
+            if (!window.isSpeakingFallback || index >= chunks.length) {
+                window.isSpeakingFallback = false;
+                setSpeakingUI(false);
+                return;
+            }
+            const chunk = encodeURIComponent(chunks[index]);
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar-EG&q=${chunk}`;
+            fallbackAudio = new Audio(url);
+            fallbackAudio.playbackRate = 1.02;
+            fallbackAudio.onended = () => playCloudEgyptianTTS(chunks, index + 1);
+            fallbackAudio.onerror = () => {
+                window.isSpeakingFallback = false;
+                setSpeakingUI(false);
+            };
+            fallbackAudio.play().catch(() => {
+                window.isSpeakingFallback = false;
+                setSpeakingUI(false);
+            });
+        }
+
+        function speakEgyptian(text) {
+            if (!soundEnabled || !text) return;
+
+            stopSpeech();
+            setSpeakingUI(true, text);
+
+            const voice = loadEgyptianVoice();
+            const chunks = splitTextToChunks(text);
+
+            // إذا وجد صوت عربي في المتصفح نستخدمه مع تفعيل المحرك البديل عند الفشل
+            if ('speechSynthesis' in window && voice) {
+                try {
+                    window.speechSynthesis.resume();
+                    let chunkIdx = 0;
+
+                    function speakNextChunk() {
+                        if (chunkIdx >= chunks.length) {
+                            setSpeakingUI(false);
+                            return;
+                        }
+                        const utterance = new SpeechSynthesisUtterance(chunks[chunkIdx]);
+                        window.currentUtterance = utterance;
+                        utterance.voice = voice;
+                        utterance.lang = voice.lang || 'ar-EG';
+                        utterance.rate = 0.96;
+                        utterance.pitch = voiceGender === 'female' ? 1.15 : 0.95;
+
+                        utterance.onend = () => {
+                            chunkIdx++;
+                            speakNextChunk();
+                        };
+                        utterance.onerror = () => {
+                            window.isSpeakingFallback = true;
+                            playCloudEgyptianTTS(chunks, chunkIdx);
+                        };
+                        window.speechSynthesis.speak(utterance);
+                    }
+
+                    speakNextChunk();
+                    return;
+                } catch (err) {
+                    console.warn('Fallback to cloud TTS:', err);
+                }
+            }
+
+            // تشغيل النطق المصري السحابي مباشرة على الهواتف أو الأجهزة بدون حزمة صوت عربي
+            window.isSpeakingFallback = true;
+            playCloudEgyptianTTS(chunks, 0);
+        }
+
+        function stopSpeech() {
+            window.isSpeakingFallback = false;
+            if (fallbackAudio) {
+                try {
+                    fallbackAudio.pause();
+                    fallbackAudio = null;
+                } catch (e) {}
+            }
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                } catch (e) {}
+            }
+            const captionBar = document.getElementById('egyptian-caption-bar');
+            if (captionBar) captionBar.classList.add('hidden');
+            setSpeakingUI(false);
+        }
+
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (type === 'flip') {
+                    synth.triggerAttackRelease("C5", "32n");
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n");
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease(["E3", "Eb3"], "16n");
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease("G4", "32n");
+                }
+            } catch (e) {
+                console.log("Audio skipped");
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            if (!soundEnabled) {
+                stopSpeech();
+            }
+            const btn = document.getElementById('sound-btn');
+            btn.innerHTML = soundEnabled 
+                ? '<i class="fa-solid fa-volume-high text-sm"></i>' 
+                : '<i class="fa-solid fa-volume-xmark text-sm text-rose-300"></i>';
+            showToast(soundEnabled ? 'تم تفعيل الصوت والشرح الناطق' : 'تم كتم الصوت', 'info');
+        }
+
+        // ==========================================
+        // 2. نظام الرسائل والنقاط
+        // ==========================================
+        let totalScore = 0;
+        const answeredQuestions = new Set();
+
+        function addScore(points, qId) {
+            if (qId && answeredQuestions.has(qId)) return;
+            if (qId) answeredQuestions.add(qId);
+            totalScore += points;
+            document.getElementById('score-display').textContent = totalScore;
+            playSound('success');
+            showToast(`رائع! حصلت على +${points} نقاط 🌟`, 'success');
+        }
+
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-box');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-msg');
+
+            box.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl font-bold text-sm text-white transition-all page-transition ';
+            if (type === 'success') {
+                box.className += 'bg-emerald-600';
+                icon.className = 'fa-solid fa-circle-check text-lg';
+            } else if (type === 'error') {
+                box.className += 'bg-rose-600';
+                icon.className = 'fa-solid fa-circle-xmark text-lg';
+            } else {
+                box.className += 'bg-slate-800';
+                icon.className = 'fa-solid fa-circle-info text-lg';
+            }
+
+            text.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2600);
+        }
+
+        // ==========================================
+        // 3. محتوى صفحات الكتاب التفاعلي
+        // ==========================================
+        const pages = [
+            // الصفحة 0: الغلاف
+            {
+                badge: "الغلاف التفاعلي",
+                title: "مقدمة الكتاب",
+                egyptianAudio: "أهلاً بيك يا بطل في كتاب التجويد الميسر التفاعلي للصف الرابع الابتدائي الأزهري. النهارده هنتعلم مع الشيخ مسعود ويحيى أحكام الميم الساكنة والغنة بطريقة سهلة وممتعة جداً. دوس على زرار ابدأ الرحلة التعليمية يلا بينا!",
+                render: () => `
+                    <div class="text-center max-w-2xl mx-auto py-4">
+                        <div class="inline-flex items-center gap-2 bg-gold-100 text-amber-800 px-4 py-1.5 rounded-full text-sm font-bold mb-6 border border-amber-300">
+                            <i class="fa-solid fa-mosque"></i>
+                            <span>الأزهر الشريف • الصف الرابع الابتدائي</span>
+                        </div>
+
+                        <!-- رسم SVG تعبيري للمصحف والزخرفة الإسلامية -->
+                        <div class="w-36 h-36 mx-auto mb-6 bg-gradient-to-br from-azhar-500 to-azhar-800 rounded-3xl p-4 shadow-xl flex items-center justify-center relative rotate-3 hover:rotate-0 transition-transform duration-300">
+                            <svg viewBox="0 0 100 100" class="w-24 h-24 text-gold-400 fill-current">
+                                <path d="M50 5 L61 20 L80 20 L80 39 L95 50 L80 61 L80 80 L61 80 L50 95 L39 80 L20 80 L20 61 L5 50 L20 39 L20 20 L39 20 Z" fill="none" stroke="currentColor" stroke-width="3"/>
+                                <path d="M25 32 Q50 42 50 42 Q50 42 75 32 L75 68 Q50 78 50 78 Q50 78 25 68 Z" fill="#ffffff" opacity="0.95"/>
+                                <line x1="50" y1="42" x2="50" y2="78" stroke="#059669" stroke-width="2.5"/>
+                                <line x1="32" y1="45" x2="45" y2="48" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="32" y1="53" x2="45" y2="56" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="68" y1="45" x2="55" y2="48" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="68" y1="53" x2="55" y2="56" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-azhar-900 mb-3">
+                            التجويد الميسر التفاعلي
+                        </h2>
+                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed mb-8">
+                            مرحباً بك يا بطل في رحلة ممتعة مع <strong>الشيخ مسعود</strong> و<strong>يحيى</strong> لتعلم أحكام تلاوة القرآن الكريم بطريقة مبسطة، مع ملخصات ذكية وألعاب تدريبية!
+                        </p>
+
+                        <div class="grid sm:grid-cols-2 gap-4 text-right mb-8">
+                            <div onclick="goToPage(1)" class="cursor-pointer bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 p-4 rounded-2xl transition flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">١</div>
+                                <div>
+                                    <h3 class="font-bold text-emerald-900 text-lg">الدرس الأول: أحكام الميم الساكنة</h3>
+                                    <p class="text-xs text-emerald-700 mt-1">الإخفاء الشفوي، إدغام المثلين، والإظهار الشفوي.</p>
+                                </div>
+                            </div>
+
+                            <div onclick="goToPage(5)" class="cursor-pointer bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 p-4 rounded-2xl transition flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shrink-0">٢</div>
+                                <div>
+                                    <h3 class="font-bold text-amber-900 text-lg">الدرس الثاني: الغُنَّة ومراتبها</h3>
+                                    <p class="text-xs text-amber-800 mt-1">تعريف الغنة، مخرجها، ومراتبها الخمس.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="nextPage()" class="bg-gradient-to-l from-azhar-600 to-azhar-700 hover:from-azhar-700 hover:to-azhar-800 text-white font-bold text-lg px-8 py-3.5 rounded-2xl shadow-lg shadow-azhar-600/30 transition transform hover:-translate-y-0.5">
+                            ابدأ الرحلة التعليمية الآن <i class="fa-solid fa-rocket mr-2"></i>
+                        </button>
+                    </div>
+                `
+            },
+
+            // الصفحة 1: الدرس الأول - التمهيد وتعريف الميم الساكنة
+            {
+                badge: "الدرس الأول • التمهيد والمفهوم",
+                title: "ما هي الميم الساكنة؟",
+                egyptianAudio: "الدرس الأول: أحكام الميم الساكنة. يعني إيه ميم ساكنة؟ ببساطة هي حرف الميم اللي مفيش عليه أي حركة، لا فتحة ولا ضمة ولا كسرة. وممكن تيجي في الاسم زي كلمة الْحَمْدُ، أو في الفعل زي أَنْعَمْتَ، أو في الحرف زي لَمْ. دوس على أي بطاقة عشان تسمع مثالها!",
+                render: () => `
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+                            <span class="w-10 h-10 rounded-2xl bg-azhar-100 text-azhar-700 flex items-center justify-center font-extrabold text-lg">١</span>
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-slate-800">الدرس الأول: أحكام الميم الساكنة</h2>
+                                <p class="text-sm text-slate-500">قصة التمهيد والتعرف على الميم الساكنة</p>
+                            </div>
+                        </div>
+
+                        <!-- بطاقة حوار الشيخ مسعود -->
+                        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-5 relative">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-11 h-11 rounded-full bg-amber-500 text-white flex items-center justify-center text-xl shadow">
+                                    <i class="fa-solid fa-user-tie"></i>
+                                </div>
+                                <div>
+                                    <span class="font-bold text-amber-900 block">حكاية الفصل مع الشيخ مسعود</span>
+                                    <span class="text-xs text-amber-700">تمهيد مبسط للدرس</span>
+                                </div>
+                            </div>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                دخل <strong>الشيخ مسعود</strong> الفصل مبتسماً وقال للتلاميذ: "يا أبنائي، اليوم سنتعلم درساً من أسهل وأجمل أحكام التجويد، وهو <strong>حكم الميم الساكنة</strong>!" تحمّس التلاميذ وسألوا: ما هي الميم الساكنة يا شيخنا؟
+                            </p>
+                        </div>
+
+                        <!-- الشرح المبسط للميم الساكنة -->
+                        <div class="bg-azhar-50/70 border-2 border-azhar-200 rounded-2xl p-5">
+                            <h3 class="font-extrabold text-azhar-900 text-lg mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb text-gold-500"></i>
+                                الشرح المبسط: ما هي الميم الساكنة؟
+                            </h3>
+                            <p class="text-slate-700 leading-relaxed mb-4">
+                                هي حرف <strong>( م )</strong> الذي <strong>لا حركة له</strong> (يعني ليس عليه فتحة مَ، ولا ضمة مُ، ولا كسرة مِ). قد نجد فوقها رأس خاء صغيرة (مْ) أو تكون خالية من أي علامة حسب الحكم!
+                            </p>
+
+                            <!-- أمثلة تفاعلية لأنواع الكلمات -->
+                            <p class="text-xs font-bold text-slate-500 mb-2">اضغط على البطاقات لسماع شرح وأمثلة الميم الساكنة:</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div onclick="playSound('click'); speakEgyptian('الميم الساكنة في الاسم، زي كلمة الْحَمْدُ، هنا الميم ساكنة وجت في نص الكلمة.'); this.classList.toggle('ring-2'); this.classList.toggle('ring-azhar-500')" class="cursor-pointer bg-white p-4 rounded-xl border border-slate-200 text-center shadow-sm hover:shadow transition">
+                                    <span class="text-xs bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full font-bold">في الاسم <i class="fa-solid fa-volume-high mr-1"></i></span>
+                                    <div class="quran-text text-2xl font-bold text-slate-800 my-2">الْحَ<span class="text-rose-600 underline decoration-wavy">مْ</span>دُ</div>
+                                    <p class="text-xs text-slate-500">جاءت في وسط الكلمة</p>
+                                </div>
+
+                                <div onclick="playSound('click'); speakEgyptian('الميم الساكنة في الفعل، زي كلمة أَنْعَمْتَ، الميم عليها سكون ومفيش عليها حركة.'); this.classList.toggle('ring-2'); this.classList.toggle('ring-azhar-500')" class="cursor-pointer bg-white p-4 rounded-xl border border-slate-200 text-center shadow-sm hover:shadow transition">
+                                    <span class="text-xs bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full font-bold">في الفعل <i class="fa-solid fa-volume-high mr-1"></i></span>
+                                    <div class="quran-text text-2xl font-bold text-slate-800 my-2">أَنْعَ<span class="text-rose-600 underline decoration-wavy">مْ</span>تَ</div>
+                                    <p class="text-xs text-slate-500">ميم ساكنة أصلية</p>
+                                </div>
+
+                                <div onclick="playSound('click'); speakEgyptian('الميم الساكنة في الحرف، زي كلمة لَمْ، جت في آخر الكلمة متطرفة.'); this.classList.toggle('ring-2'); this.classList.toggle('ring-azhar-500')" class="cursor-pointer bg-white p-4 rounded-xl border border-slate-200 text-center shadow-sm hover:shadow transition">
+                                    <span class="text-xs bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold">في الحرف <i class="fa-solid fa-volume-high mr-1"></i></span>
+                                    <div class="quran-text text-2xl font-bold text-slate-800 my-2">لَ<span class="text-rose-600 underline decoration-wavy">مْ</span></div>
+                                    <p class="text-xs text-slate-500">جاءت متطرفة (في الآخر)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- معلومة إضافية -->
+                        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
+                                <i class="fa-solid fa-users text-azhar-600 text-lg"></i>
+                                <span>تدل على <strong>الجمع</strong> مثل: <strong class="quran-text text-lg text-azhar-800">مِنكُمْ</strong></span>
+                            </div>
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
+                                <i class="fa-solid fa-user text-azhar-600 text-lg"></i>
+                                <span>تدل على <strong>المفرد</strong> مثل: <strong class="quran-text text-lg text-azhar-800">يَعْتَصِم</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // الصفحة 2: مستكشف أحكام الميم الساكنة الثلاثة
+            {
+                badge: "الدرس الأول • الأحكام الثلاثة",
+                title: "مستكشف أحكام الميم الساكنة",
+                egyptianAudio: "الميم الساكنة ليها تلات أحكام بس: الإخفاء الشفوي، وإدغام مثلين صغير، والإظهار الشفوي. اختار أي حكم من الأزرار اللي قدامك عشان أشرحهولك بالتفصيل!",
+                render: () => `
+                    <div class="space-y-6">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-slate-800">أحكام الميم الساكنة الثلاثة</h2>
+                            <p class="text-sm text-slate-500 mt-1">اختر كل حكم بالأسفل لترى شرحه المبسط وعلامته في المصحف ومثاله القرآني:</p>
+                        </div>
+
+                        <!-- أزرار التبويب التفاعلية للأحكام الثلاثة -->
+                        <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                            <button onclick="selectMeemRule(0)" id="meem-tab-0" class="meem-tab p-3 sm:p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-center transition shadow-sm">
+                                <div class="text-xs text-emerald-600 mb-1">الحكم الأول</div>
+                                <div class="text-sm sm:text-base">الإخفاء الشفوي</div>
+                            </button>
+                            <button onclick="selectMeemRule(1)" id="meem-tab-1" class="meem-tab p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-center transition hover:border-blue-400">
+                                <div class="text-xs text-slate-400 mb-1">الحكم الثاني</div>
+                                <div class="text-sm sm:text-base">إدغام مثلين صغير</div>
+                            </button>
+                            <button onclick="selectMeemRule(2)" id="meem-tab-2" class="meem-tab p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-center transition hover:border-amber-400">
+                                <div class="text-xs text-slate-400 mb-1">الحكم الثالث</div>
+                                <div class="text-sm sm:text-base">الإظهار الشفوي</div>
+                            </button>
+                        </div>
+
+                        <!-- منطقة عرض تفاصيل الحكم المختار -->
+                        <div id="meem-rule-detail" class="bg-white border-2 border-emerald-200 rounded-3xl p-5 sm:p-6 shadow-sm page-transition">
+                            <!-- يملأ بواسطة الدالة selectMeemRule -->
+                        </div>
+
+                        <!-- بيت تحفة الأطفال -->
+                        <div class="bg-slate-900 text-white rounded-2xl p-5 text-center relative overflow-hidden">
+                            <div class="text-xs text-gold-400 font-bold mb-2"><i class="fa-solid fa-feather-pointed ml-1"></i> من متن تحفة الأطفال للإمام الجمزوري</div>
+                            <p class="quran-text text-lg sm:text-xl text-emerald-300 leading-loose">
+                                وَالْمِيمُ إِنْ تَسْكُنْ تَجِي قَبْلَ الْهِجَا ۞ لَا أَلِفٍ لَيِّنَةٍ لِذِي الْحِجَا<br>
+                                أَحْكَامُهَا ثَلَاثَةٌ لِمَنْ ضَبَطْ ۞ إِخْفَاءٌ ادْغَامٌ وَإِظْهَارٌ فَقَطْ
+                            </p>
+                        </div>
+                    </div>
+                `,
+                onMount: () => selectMeemRule(0, false)
+            },
+
+            // الصفحة 3: ملخص الدرس الأول (خريطة ذهنية)
+            {
+                badge: "الدرس الأول • ملخص سريع",
+                title: "ملخص أحكام الميم الساكنة",
+                egyptianAudio: "ملخص الدرس الأول في كلمتين: لو جه بعد الميم الساكنة حرف الباء يبقى إخفاء شفوي. ولو جه بعدها ميم متحركة يبقى إدغام مثلين صغير. ولو جه أي حرف تاني غير الباء والميم يبقى إظهار شفوي.",
+                render: () => `
+                    <div class="space-y-6">
+                        <div class="text-center">
+                            <span class="bg-azhar-100 text-azhar-800 text-xs font-bold px-3 py-1 rounded-full">مراجعة سريعة</span>
+                            <h2 class="text-2xl font-extrabold text-slate-800 mt-2">ملخص الدرس الأول في لمحة</h2>
+                        </div>
+
+                        <!-- خريطة ذهنية بصرية -->
+                        <div class="bg-gradient-to-b from-slate-50 to-white border border-slate-200 rounded-3xl p-5">
+                            <div class="bg-azhar-700 text-white font-extrabold text-lg py-3 px-6 rounded-2xl text-center max-w-xs mx-auto shadow-md">
+                                أحكام الميم الساكنة (٣)
+                            </div>
+
+                            <div class="grid md:grid-cols-3 gap-4 mt-6">
+                                <!-- بطاقة 1 -->
+                                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-center flex flex-col justify-between">
+                                    <div>
+                                        <div class="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center mx-auto mb-2">ب</div>
+                                        <h3 class="font-extrabold text-emerald-900 text-lg">١. الإخفاء الشفوي</h3>
+                                        <p class="text-xs text-emerald-700 mt-1">إذا جاء بعدها حرف <strong>الباء (ب)</strong> فقط.</p>
+                                    </div>
+                                    <div class="mt-4 bg-white rounded-xl p-2.5 border border-emerald-100">
+                                        <span class="text-[11px] text-slate-400 block">علامة المصحف: ميم خالية</span>
+                                        <span class="quran-text text-xl font-bold text-emerald-800">وَيُمْدِدْكُم بِأَمْوَالٍ</span>
+                                    </div>
+                                </div>
+
+                                <!-- بطاقة 2 -->
+                                <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 text-center flex flex-col justify-between">
+                                    <div>
+                                        <div class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center mx-auto mb-2">م</div>
+                                        <h3 class="font-extrabold text-blue-900 text-lg">٢. إدغام مثلين صغير</h3>
+                                        <p class="text-xs text-blue-700 mt-1">إذا جاء بعدها حرف <strong>الميم (م)</strong> متحركة.</p>
+                                    </div>
+                                    <div class="mt-4 bg-white rounded-xl p-2.5 border border-blue-100">
+                                        <span class="text-[11px] text-slate-400 block">علامة المصحف: ميم خالية + مّ مشددة</span>
+                                        <span class="quran-text text-xl font-bold text-blue-800">فَهُم مِّن</span>
+                                    </div>
+                                </div>
+
+                                <!-- بطاقة 3 -->
+                                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-center flex flex-col justify-between">
+                                    <div>
+                                        <div class="w-10 h-10 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center mx-auto mb-2">٢٦</div>
+                                        <h3 class="font-extrabold text-amber-900 text-lg">٣. الإظهار الشفوي</h3>
+                                        <p class="text-xs text-amber-800 mt-1">عند <strong>باقي الحروف</strong> (عدا الباء والميم).</p>
+                                    </div>
+                                    <div class="mt-4 bg-white rounded-xl p-2.5 border border-amber-100">
+                                        <span class="text-[11px] text-slate-400 block">علامة المصحف: سكون (مْ)</span>
+                                        <span class="quran-text text-xl font-bold text-amber-800">هُمْ عَلَىٰ</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- معلومة إثرائية من الكتاب -->
+                        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-gem"></i>
+                            </div>
+                            <div class="text-sm">
+                                <h4 class="font-bold text-indigo-900 mb-1">معلومة إثرائية قرآنية:</h4>
+                                <p class="text-indigo-800 leading-relaxed">
+                                    • <strong>أقل جزء</strong> في القرآن من حيث عدد الآيات هو <strong>الجزء السادس</strong> (١١٠ آية).<br>
+                                    • <strong>أكبر جزء</strong> في القرآن من حيث عدد الآيات هو <strong>الجزء السابع والعشرون</strong> (٣٩٩ آية).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // الصفحة 4: تدريبات وتقويم الدرس الأول التفاعلي
+            {
+                badge: "الدرس الأول • اختبر فهمك",
+                title: "تدريبات الدرس الأول التفاعلية",
+                egyptianAudio: "دلوقتي جه وقت الأسئلة! اقرأ كل سؤال كويس واختار الإجابة الصح عشان تجمع أكبر عدد من النقاط.",
+                render: () => `
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-slate-800">تدريبات الدرس الأول</h2>
+                                <p class="text-sm text-slate-500">اختر الإجابة الصحيحة واجمع النقاط!</p>
+                            </div>
+                            <span class="bg-gold-100 text-amber-800 px-3 py-1 rounded-xl text-xs font-bold">٤ أسئلة تفاعلية</span>
+                        </div>
+
+                        <div class="space-y-4" id="quiz-lesson-1">
+                            ${renderQuizCard(
+                                'l1_q1',
+                                '١. الإخفاء الشفوي يكون إذا جاء بعد الميم الساكنة حرف:',
+                                ['الميم', 'الباء', 'النون', 'الفاء'],
+                                1,
+                                'أحسنت! الباء هي الحرف الوحيد للإخفاء الشفوي.'
+                            )}
+                            ${renderQuizCard(
+                                'l1_q2',
+                                '٢. إدغام مثلين صغير يكون إذا جاء بعد الميم الساكنة حرف:',
+                                ['ميم متحركة', 'باء', 'نون', 'واو'],
+                                0,
+                                'ممتاز! ميم ساكنة + ميم متحركة = إدغام مثلين صغير.'
+                            )}
+                            ${renderQuizCard(
+                                'l1_q3',
+                                '٣. في قوله تعالى: ﴿لَأَقْعُدَنَّ لَهُمْ صِرَاطَكَ﴾ حكم الميم الساكنة هو:',
+                                ['إدغام', 'إخفاء', 'إظهار شفوي', 'مد طبيعي'],
+                                2,
+                                'رائع! جاء بعد الميم حرف الصاد (ليس باءً ولا ميماً) فيكون إظهاراً شفوياً.'
+                            )}
+                            ${renderQuizCard(
+                                'l1_q4',
+                                '٤. يجب الحرص الشديد على إظهار الميم الساكنة عند حرفي:',
+                                ['الواو والفاء', 'الباء والميم', 'السين والشين', 'اللام والراء'],
+                                0,
+                                'صحيح! لقرب مخرجها من الفاء واتحاد مخرجها مع الواو.'
+                            )}
+                        </div>
+                    </div>
+                `
+            },
+
+            // الصفحة 5: الدرس الثاني - الغنة (المفهوم، المخرج، المقدار)
+            {
+                badge: "الدرس الثاني • مفهوم الغنة",
+                title: "ما هي الغنة؟",
+                egyptianAudio: "الدرس الثاني: الغنة. الغنة هي صوت جميل ولذيذ بيخرج من الخيشوم يعني أعلى الأنف من جوه، ومفيش للسان أي شغل فيه. ومقدار الغنة حركتين بس، قد ما تقبض صباعك أو تفرده، وبتظهر بوضوح في النون المشددة والميم المشددة.",
+                render: () => `
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+                            <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold text-lg">٢</span>
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-slate-800">الدرس الثاني: الغُنَّة</h2>
+                                <p class="text-sm text-slate-500">الصوت الجميل الذي يزيّن تلاوة القرآن الكريم</p>
+                            </div>
+                        </div>
+
+                        <!-- قصة التمهيد ليحيى -->
+                        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 sm:p-5">
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                <i class="fa-solid fa-dove text-sky-600 ml-1"></i>
+                                استيقظ <strong>يحيى</strong> لصلاة الفجر وسمع عصفوراً يغرد، فقال له والده: "يا يحيى، لقد زيّن الله القرآن بصوت لطيف يخرج عند القراءة يسمى <strong>الغُنَّة</strong>، وقد قال النبي ﷺ: <em>«زينوا القرآن بأصواتكم»</em>".
+                            </p>
+                        </div>
+
+                        <!-- البطاقات الثلاث الأساسية للغنة -->
+                        <div class="grid sm:grid-cols-3 gap-4">
+                            <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg mb-3">
+                                    <i class="fa-solid fa-music"></i>
+                                </div>
+                                <h3 class="font-extrabold text-slate-800 mb-1">تعريف الغنة</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    صوت لذيذ مركب في جسم <strong>النون والميم</strong>، ولا عمل للسان فيه.
+                                </p>
+                            </div>
+
+                            <div class="bg-white border-2 border-blue-200 rounded-2xl p-4 shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg mb-3">
+                                    <i class="fa-solid fa-head-side-cough"></i>
+                                </div>
+                                <h3 class="font-extrabold text-slate-800 mb-1">مخرج الغنة</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    تخرج من <strong>الخيشوم</strong> (وهو أعلى الأنف وأقصاه من الداخل).
+                                </p>
+                            </div>
+
+                            <div class="bg-white border-2 border-amber-200 rounded-2xl p-4 shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg mb-3">
+                                    <i class="fa-solid fa-hand-pointer"></i>
+                                </div>
+                                <h3 class="font-extrabold text-slate-800 mb-1">مقدار الغنة</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    <strong>حركتان</strong> (بمقدار قبض الإصبع أو بسطه).
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- محاكي عداد الحركتين التفاعلي -->
+                        <div class="bg-gradient-to-l from-azhar-800 to-azhar-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <h4 class="font-bold text-gold-400 text-base mb-1">
+                                    <i class="fa-solid fa-stopwatch ml-1"></i> جرّب قياس زمن الغنة (حركتان)!
+                                </h4>
+                                <p class="text-xs text-azhar-100">اضغط على الزر وانطق: <strong class="quran-text text-lg text-white">إِنَّا • ثُمَّ</strong> مع حركة العداد</p>
+                            </div>
+                            <button onclick="simulateGhunnahTimer()" id="ghunnah-timer-btn" class="bg-gold-500 hover:bg-gold-400 text-slate-900 font-extrabold px-5 py-3 rounded-xl shadow transition shrink-0 flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i>
+                                <span id="timer-label">ابدأ العدّ (حركتان)</span>
+                            </button>
+                        </div>
+
+                        <!-- النون والميم المشددتان -->
+                        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+                            <h4 class="font-extrabold text-rose-900 mb-1">حرفا الغنة المشددان (نّ - مّ):</h4>
+                            <p class="text-sm text-rose-800 leading-relaxed">
+                                الحرف المشدد أصله حرفان (الأول ساكن والثاني متحرك). وحكم النون والميم المشددتين: <strong>وجوب إظهار الغنة فيهما بمقدار حركتين</strong>، ويسمى كل منهما <strong>حرف غنة مشدد</strong> مثل: <span class="quran-text text-xl font-bold">إِنَّا • إِمَّا</span>.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+
+            // الصفحة 6: مراتب الغنة الخمس التفاعلية
+            {
+                badge: "الدرس الثاني • مراتب الغنة",
+                title: "مراتب الغنة الخمس",
+                egyptianAudio: "الغنة ليها خمس مراتب مترتبة من الأقوى للأضعف. دوس على أي درجة في السلم عشان أقولك إمتى بتكون الغنة في المرتبة دي.",
+                render: () => `
+                    <div class="space-y-5">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-slate-800">مراتب الغنة الخمس (من الأقوى للأضعف)</h2>
+                            <p class="text-sm text-slate-500">اضغط على كل درجة في السلم لسماع شرحها باللهجة المصرية:</p>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${renderRankItem(1, 'أكمل ما تكون (الأقوى)', 'bg-emerald-600', 'في النون والميم المشددتين (إِنَّا - لَمَّا) والمدغم الكامل بغنة (فَهُم مِّن مَّغْرَمٍ).', 'المرتبة الأولى: أكمل ما تكون، ودي أقوى غنة، وبتكون في النون المشددة والميم المشددة زي إِنَّا ولَمَّا، وكمان في الإدغام الكامل بغنة.')}
+                            ${renderRankItem(2, 'كاملة', 'bg-teal-600', 'في المدغم الناقص بغنة (إدغام النون الساكنة أو التنوين في الواو والياء) مثل: (مَن يَعْمَلْ).', 'المرتبة التانية: غنة كاملة، ودي بتكون في الإدغام الناقص بغنة، يعني لما ييجي بعد النون الساكنة أو التنوين واو أو ياء، زي مَن يَعْمَلْ.')}
+                            ${renderRankItem(3, 'أقل من الكاملة', 'bg-sky-600', 'في الإخفاء الحقيقي (أَنصَارًا)، والإخفاء الشفوي (صَبَّحَهُم بُكْرَةً)، والإقلاب (سَائِلٌ بِعَذَابٍ).', 'المرتبة التالتة: أقل من الكاملة، وبتكون في تلات حاجات: الإخفاء الحقيقي، والإخفاء الشفوي، والإقلاب.')}
+                            ${renderRankItem(4, 'ناقصة', 'bg-amber-500', 'في النون والميم الساكنتين المظهرتين (مِنْ عَذَابِ - يُبَصَّرُونَهُمْ) وفيها أصل الغنة فقط.', 'المرتبة الرابعة: غنة ناقصة، وبتكون في النون الساكنة والميم الساكنة لما يكون حكمهم الإظهار، وبيكون فيها أصل الغنة بس من غير تطويل.')}
+                            ${renderRankItem(5, 'أنقص ما تكون (الأقل)', 'bg-slate-500', 'في النون والميم المتحركتين (تَعْرُجُ الْمَلَائِكَةُ) حيث يظهر أصل الغنة فقط.', 'المرتبة الخامسة والأخيرة: أنقص ما تكون، ودي أقل درجة، وبتكون في النون والميم المتحركتين بالفتحة أو الضمة أو الكسرة.')}
+                        </div>
+
+                        <div class="bg-slate-100 rounded-2xl p-4 text-center border border-slate-200">
+                            <span class="text-xs font-bold text-azhar-700 block mb-1">يقول الإمام الجمزوري في تحفة الأطفال:</span>
+                            <p class="quran-text text-xl font-bold text-slate-800">
+                                وَغُنَّ مِيمًا ثُمَّ نُونًا شُدِّدَا ۞ وَسَمِّ كُلًّا حَرْفَ غُنَّةٍ بَدَا
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+
+            // الصفحة 7: ملخص الدرس الثاني ومعلومات إثرائية
+            {
+                badge: "الدرس الثاني • ملخص الدرس",
+                title: "ملخص درس الغنة",
+                egyptianAudio: "ملخص درس الغنة: الغنة صوت لذيذ بيخرج من الخيشوم ومقداره حركتين، وحروفه المشددة هي النون والميم. ومراتبها خمسة: أكمل ما تكون، كاملة، أقل من الكاملة، ناقصة، وأنقص ما تكون.",
+                render: () => `
+                    <div class="space-y-6">
+                        <div class="text-center">
+                            <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">بطاقة الاستذكار</span>
+                            <h2 class="text-2xl font-extrabold text-slate-800 mt-2">ملخص الدرس الثاني: الغنة</h2>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                                <h3 class="font-extrabold text-emerald-900 mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-check-circle text-emerald-600"></i>
+                                    القواعد الأساسية
+                                </h3>
+                                <ul class="text-sm text-emerald-900 space-y-2 list-disc list-inside">
+                                    <li><strong>التعريف:</strong> صوت لذيذ مركب في جسم النون والميم.</li>
+                                    <li><strong>المخرج:</strong> الخيشوم (أعلى الأنف من الداخل).</li>
+                                    <li><strong>المقدار:</strong> حركتان (قبض الإصبع أو بسطه).</li>
+                                    <li><strong>حرفا الغنة:</strong> النون المشددة (نّ) والميم المشددة (مّ).</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                                <h3 class="font-extrabold text-amber-900 mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-layer-group text-amber-600"></i>
+                                    ترتيب المراتب الخمس
+                                </h3>
+                                <ol class="text-sm text-amber-900 space-y-1.5 list-decimal list-inside font-medium">
+                                    <li><strong>أكمل ما تكون:</strong> المشدد والمدغم الكامل.</li>
+                                    <li><strong>كاملة:</strong> المدغم الناقص بغنة.</li>
+                                    <li><strong>أقل من الكاملة:</strong> الإخفاء والإقلاب.</li>
+                                    <li><strong>ناقصة:</strong> النون والميم الساكنتان المظهرتان.</li>
+                                    <li><strong>أنقص ما تكون:</strong> النون والميم المتحركتان.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <!-- معلومات إثرائية من الدرس الثاني -->
+                        <div class="bg-gradient-to-l from-sky-50 to-indigo-50 border border-sky-200 rounded-2xl p-5">
+                            <h4 class="font-extrabold text-sky-900 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-star-and-crescent text-sky-600"></i>
+                                معلومات إثرائية: من أسماء الملائكة في القرآن الكريم
+                            </h4>
+                            <div class="grid sm:grid-cols-3 gap-3 text-center text-sm">
+                                <div class="bg-white p-3 rounded-xl shadow-sm border border-sky-100">
+                                    <div class="font-extrabold text-sky-800 text-base">جبريل عليه السلام</div>
+                                    <div class="text-xs text-slate-500 mt-1">أمين الوحي</div>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl shadow-sm border border-sky-100">
+                                    <div class="font-extrabold text-sky-800 text-base">ميكال عليه السلام</div>
+                                    <div class="text-xs text-slate-500 mt-1">موكل بالمطر والنبات</div>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl shadow-sm border border-sky-100">
+                                    <div class="font-extrabold text-sky-800 text-base">مالك عليه السلام</div>
+                                    <div class="text-xs text-slate-500 mt-1">خازن النار</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // الصفحة 8: تدريبات وتقويم الدرس الثاني التفاعلي
+            {
+                badge: "الدرس الثاني • اختبر فهمك",
+                title: "تدريبات الدرس الثاني التفاعلية",
+                egyptianAudio: "يلا نختبر فهمنا في درس الغنة! اختار الإجابة الصحيحة لكل سؤال.",
+                render: () => `
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-slate-800">تدريبات الدرس الثاني</h2>
+                                <p class="text-sm text-slate-500">اختبر معلوماتك في الغنة ومراتبها</p>
+                            </div>
+                            <span class="bg-gold-100 text-amber-800 px-3 py-1 rounded-xl text-xs font-bold">٤ أسئلة تفاعلية</span>
+                        </div>
+
+                        <div class="space-y-4">
+                            ${renderQuizCard(
+                                'l2_q1',
+                                '١. تخرج الغنة من:',
+                                ['أقصى الحلق', 'طرف اللسان', 'الخيشوم (أعلى الأنف)', 'الشفتين'],
+                                2,
+                                'أحسنت! الخيشوم هو مخرج الغنة ولا عمل للسان فيه.'
+                            )}
+                            ${renderQuizCard(
+                                'l2_q2',
+                                '٢. تقدر الغنة بمقدار:',
+                                ['حركتين', 'أربع حركات', 'ست حركات', 'حركة واحدة'],
+                                0,
+                                'ممتاز! مقدار الغنة حركتان بمقدار قبض الإصبع أو بسطه.'
+                            )}
+                            ${renderQuizCard(
+                                'l2_q3',
+                                '٣. قوله تعالى: ﴿طَيْرًا أَبَابِيلَ﴾ هل توجد فيه غنة ظاهرة بمقدار حركتين؟',
+                                ['نعم، توجد غنة', 'لا توجد غنة (لأنه إظهار حلقي)'],
+                                1,
+                                'رائع! التنوين جاء بعده همزة فهو إظهار حلقي.'
+                            )}
+                            ${renderQuizCard(
+                                'l2_q4',
+                                '٤. مرتبة الغنة في كلمة ﴿إِنَّا﴾ (نون مشددة) هي:',
+                                ['أكمل ما تكون', 'ناقصة', 'أنقص ما تكون', 'أقل من الكاملة'],
+                                0,
+                                'بطل! النون والميم المشددتان في أعلى مرتبة وهي (أكمل ما تكون).'
+                            )}
+                        </div>
+                    </div>
+                `
+            },
+
+            // الصفحة 9: التحدي الشامل والختام
+            {
+                badge: "التحدي النهائي • شهادة الإنجاز",
+                title: "مسابقة التجويد الشاملة",
+                egyptianAudio: "وصلنا للتحدي النهائي يا بطل! طلع الحكم التجويدي الصح في الآيات اللي قدامك عشان تاخد شهادة بطل التجويد.",
+                render: () => `
+                    <div class="space-y-6">
+                        <div class="text-center">
+                            <h2 class="text-2xl font-extrabold text-azhar-900">التحدي التطبيقي الشامل</h2>
+                            <p class="text-sm text-slate-500 mt-1">حدد الحكم التجويدي الصحيح لكل آية قرآنية من الكتاب:</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            ${renderQuizCard(
+                                'final_1',
+                                '﴿تَرْمِيهِم بِحِجَارَةٍ مِّن سِجِّيلٍ﴾ — حكم الميم الساكنة في (تَرْمِيهِم بِحِجَارَةٍ):',
+                                ['إخفاء شفوي', 'إدغام مثلين صغير', 'إظهار شفوي'],
+                                0,
+                                'أحسنت! ميم ساكنة بعدها باء = إخفاء شفوي.'
+                            )}
+                            ${renderQuizCard(
+                                'final_2',
+                                '﴿وَاللَّهُ أَنبَتَكُم مِّنَ الْأَرْضِ نَبَاتًا﴾ — حكم الميم الساكنة في (أَنبَتَكُم مِّنَ):',
+                                ['إظهار شفوي', 'إخفاء شفوي', 'إدغام مثلين صغير'],
+                                2,
+                                'ممتاز! ميم ساكنة بعدها ميم متحركة = إدغام مثلين صغير.'
+                            )}
+                            ${renderQuizCard(
+                                'final_3',
+                                '﴿ثُمَّ إِنِّي دَعَوْتُهُمْ جِهَارًا﴾ — حكم الميم الساكنة في (دَعَوْتُهُمْ جِهَارًا):',
+                                ['إدغام مثلين', 'إظهار شفوي', 'إخفاء شفوي'],
+                                1,
+                                'رائع! ميم ساكنة بعدها جيم = إظهار شفوي.'
+                            )}
+                        </div>
+
+                        <!-- بطاقة النتيجة النهائية -->
+                        <div class="bg-gradient-to-br from-azhar-800 to-azhar-950 text-white rounded-3xl p-6 text-center shadow-xl border-2 border-gold-400">
+                            <div class="w-16 h-16 rounded-full bg-gold-400 text-slate-900 text-3xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <h3 class="text-2xl font-extrabold text-gold-400 mb-1">بارك الله فيك يا بطل التجويد!</h3>
+                            <p class="text-azhar-100 text-sm mb-4">لقد أتممت دراسة وتدريبات درسي (أحكام الميم الساكنة) و(الغنة)</p>
+                            <div class="inline-block bg-white/10 px-6 py-2.5 rounded-2xl border border-white/20">
+                                <span class="text-sm text-azhar-100">مجموع نقاطك الكلي: </span>
+                                <span class="text-2xl font-extrabold text-gold-400">${totalScore}</span>
+                                <span class="text-sm text-azhar-100"> نقطة</span>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        // ==========================================
+        // 4. دوال مساعدة لبناء العناصر التفاعلية
+        // ==========================================
+        const meemRulesData = [
+            {
+                title: "١. الإخفاء الشفوي",
+                color: "emerald",
+                letter: "حرف الباء ( ب ) فقط",
+                desc: "هو أن يأتي حرف الباء بعد الميم الساكنة. ننطق الميم مخفاة بغنة لطيفة مع تلامس الشفتين برفق دون كزّ.",
+                reason: "سمي شفوياً لأن مخرج الميم والباء من الشفتين.",
+                mushaf: "تُعرّى الميم من الحركة والسكون (تُكتب م بدون سكون فوقها).",
+                example: "﴿وَالَّذِينَ هُم بِشَهَادَاتِهِمْ قَائِمُونَ﴾ • ﴿وَيُمْدِدْكُم بِأَمْوَالٍ﴾",
+                egyptianSpeech: "أول حكم هو الإخفاء الشفوي، وده ليه حرف واحد بس هو حرف الباء. لما تيجي ميم ساكنة وبعدها باء، بنخفي الميم بغنة لطيفة حركتين مع تلامس الشفتين برفق. وفي المصحف بنلاقي الميم فاضية مفيش عليها سكون، زي: وَيُمْدِدْكُم بِأَمْوَالٍ."
+            },
+            {
+                title: "٢. إدغام مثلين صغير",
+                color: "blue",
+                letter: "حرف الميم ( م ) المتحركة",
+                desc: "هو أن تأتي بعد الميم الساكنة ميم متحركة، فندخل الميم الأولى في الثانية لتصيرا ميماً واحدة مشددة مع غنة بمقدار حركتين.",
+                reason: "سمي بالمثلين لأن الميم مماثلة للميم، وصغيراً لسكون الأولى وتحريك الثانية.",
+                mushaf: "تُعرّى الميم الأولى من السكون، وتُشدّد الميم الثانية (مّ).",
+                example: "﴿رَبِّهِم مُّشْفِقُونَ﴾ • ﴿فَهُم مِّن مَّغْرَمٍ﴾",
+                egyptianSpeech: "تاني حكم هو إدغام مثلين صغير، وده بيحصل لما ييجي بعد الميم الساكنة ميم تانية متحركة. بندخل الميمين في بعض عشان يبقوا ميم واحدة مشددة بغنة حركتين. وفي المصحف الميم الأولى بتكون فاضية والتانية عليها شدة، زي: فَهُم مِّن مَّغْرَمٍ."
+            },
+            {
+                title: "٣. الإظهار الشفوي",
+                color: "amber",
+                letter: "باقي الحروف الهجائية (٢٦ حرفاً) عدا الباء والميم",
+                desc: "هو نطق الميم الساكنة واضحة ظاهرة من مخرجها بدون غنة زائدة، سواء في كلمة واحدة أو كلمتين. ونحذر من إخفائها عند (الواو والفاء).",
+                reason: "سمي شفوياً لأن الميم تخرج من الشفتين.",
+                mushaf: "يُوضع رأس الخاء الصغيرة (علامة السكون مْ) فوق الميم.",
+                example: "﴿هُمْ عَلَىٰ صَلَاتِهِمْ﴾ • ﴿لَكُمْ ضَرًّا﴾",
+                egyptianSpeech: "تالت حكم هو الإظهار الشفوي، وده بيكون مع باقي الحروف كلها ما عدا الباء والميم. بننطق الميم واضحة وظاهرة من غير غنة زيادة، وبنلاقي عليها علامة السكون في المصحف، زي: هُمْ عَلَىٰ. وخلي بالك تظهرها كويس جداً عند الواو والفاء."
+            }
+        ];
+
+        function selectMeemRule(idx, shouldSpeak = true) {
+            playSound('click');
+            const rule = meemRulesData[idx];
+            if (shouldSpeak && rule.egyptianSpeech) {
+                speakEgyptian(rule.egyptianSpeech);
+            }
+            const tabs = document.querySelectorAll('.meem-tab');
+            tabs.forEach((t, i) => {
+                if (i === idx) {
+                    t.className = `meem-tab p-3 sm:p-4 rounded-2xl border-2 border-${rule.color}-500 bg-${rule.color}-50 text-${rule.color}-900 font-bold text-center transition shadow-sm`;
+                } else {
+                    t.className = `meem-tab p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-center transition hover:border-slate-300`;
+                }
+            });
+
+            const container = document.getElementById('meem-rule-detail');
+            if (!container) return;
+            container.className = `bg-white border-2 border-${rule.color}-200 rounded-3xl p-5 sm:p-6 shadow-sm page-transition`;
+            container.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-xl font-extrabold text-${rule.color}-800">${rule.title}</h3>
+                        <button onclick="speakEgyptian(meemRulesData[${idx}].egyptianSpeech)" class="w-8 h-8 rounded-full bg-${rule.color}-100 hover:bg-${rule.color}-200 text-${rule.color}-800 flex items-center justify-center transition" title="إعادة الشرح الصوتي">
+                            <i class="fa-solid fa-volume-high text-xs"></i>
+                        </button>
+                    </div>
+                    <span class="bg-${rule.color}-100 text-${rule.color}-800 text-xs font-bold px-3 py-1 rounded-full">${rule.letter}</span>
+                </div>
+                <div class="space-y-3 text-sm sm:text-base text-slate-700">
+                    <p><strong><i class="fa-solid fa-book-open text-${rule.color}-600 ml-1"></i> الشرح المبسط:</strong> ${rule.desc}</p>
+                    <p><strong><i class="fa-solid fa-circle-question text-${rule.color}-600 ml-1"></i> سبب التسمية:</strong> ${rule.reason}</p>
+                    <p><strong><i class="fa-solid fa-eye text-${rule.color}-600 ml-1"></i> علامته في المصحف:</strong> ${rule.mushaf}</p>
+                    <div class="bg-${rule.color}-50/70 border border-${rule.color}-200 rounded-2xl p-3.5 text-center mt-3">
+                        <span class="text-xs font-bold text-${rule.color}-700 block mb-1">أمثلة من القرآن الكريم:</span>
+                        <div class="quran-text text-xl sm:text-2xl font-bold text-slate-900">${rule.example}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRankItem(num, title, badgeColor, desc, egyptianSpeech) {
+            const safeSpeech = (egyptianSpeech || desc).replace(/'/g, "\\'");
+            return `
+                <div onclick="playSound('click'); speakEgyptian('${safeSpeech}'); this.querySelector('.rank-desc').classList.remove('hidden')" class="cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 rounded-2xl p-3.5 shadow-sm transition">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl ${badgeColor} text-white font-extrabold flex items-center justify-center text-sm shrink-0">${num}</span>
+                            <span class="font-bold text-slate-800 text-sm sm:text-base">${title}</span>
+                        </div>
+                        <span class="text-xs text-azhar-700 bg-azhar-50 border border-azhar-200 px-2.5 py-1 rounded-lg font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-volume-high"></i> اسمع الشرح
+                        </span>
+                    </div>
+                    <div class="rank-desc ${num === 1 ? '' : 'hidden'} mt-2.5 pt-2.5 border-t border-slate-100 text-sm text-slate-600 pr-11 leading-relaxed">
+                        ${desc}
+                    </div>
+                </div>
+            `;
+        }
+
+
+        // شرح صوتي بالمصري لكل اختيار في الأسئلة (يُنطق عند اختيار الطالب لأي إجابة)
+        const QUIZ_NOTES = {
+            l1_q1: [
+                'الميم لو جت بعد الميم الساكنة، ده مش إخفاء، ده إدغام مثلين صغير، لأن الحرفين ميم وميم.',
+                'تمام! الباء هي الحرف الوحيد اللي بيحصل بعده الإخفاء الشفوي.',
+                'النون لأ. لو جت نون بعد الميم الساكنة بنظهر الميم إظهار شفوي.',
+                'الفاء كمان لأ. بعد الفاء بنظهر الميم إظهار شفوي، وبنحرص ما نخفيهاش.'
+            ],
+            l1_q2: [
+                'صح! ميم ساكنة وبعدها ميم متحركة، بندخلهم في بعض وننطقهم ميم واحدة مشددة بغنة، وده إدغام مثلين صغير.',
+                'الباء حكمها إخفاء شفوي، مش إدغام.',
+                'النون بعد الميم الساكنة بتدينا إظهار شفوي.',
+                'الواو بعد الميم الساكنة إظهار شفوي، ولازم نحرص نظهر الميم كويس.'
+            ],
+            l1_q3: [
+                'الإدغام بيكون لما تيجي ميم متحركة بعد الميم الساكنة، وهنا الحرف اللي بعدها صاد.',
+                'الإخفاء بيكون مع الباء بس، وهنا الحرف صاد.',
+                'برافو! جه بعد الميم حرف الصاد، مش باء ولا ميم، يبقى إظهار شفوي.',
+                'المد الطبيعي ده حكم تاني خالص، مالوش علاقة بالميم الساكنة.'
+            ],
+            l1_q4: [
+                'صح! بنحرص على إظهار الميم عند الواو والفاء، عشان الفاء مخرجها قريب من الميم، والواو بتتحد معاها في مخرج الشفتين.',
+                'الباء ليها الإخفاء، والميم ليها الإدغام، مش الإظهار.',
+                'السين والشين مخرجهم بعيد عن الشفتين، فمفيش خوف من الإخفاء.',
+                'اللام والراء مخرجهم من اللسان، بعيد عن الميم، فمش محتاجين حرص خاص.'
+            ],
+            l2_q1: [
+                'أقصى الحلق مخرج حروف الحلق زي الغين والخاء، مش مخرج الغنة.',
+                'اللسان بيشتغل في حروف تانية، لكن الغنة مفيهاش شغل للسان.',
+                'تمام! الغنة بتخرج من الخيشوم، يعني أعلى الأنف من جوه.',
+                'الشفتين مخرج الباء والميم والواو، لكن الغنة مخرجها الخيشوم.'
+            ],
+            l2_q2: [
+                'صح! الغنة مقدارها حركتين، يعني قد قبض الإصبع وبسطه.',
+                'أربع حركات ده مقدار مد تاني، مش الغنة.',
+                'ست حركات ده أطول مد، والغنة أقصر من كده بكتير.',
+                'حركة واحدة قليلة، الغنة لازم تبقى حركتين.'
+            ],
+            l2_q3: [
+                'لأ، التنوين جه بعده همزة، وهي حرف حلقي، فبنظهره من غير غنة.',
+                'صح! التنوين بعده همزة، يبقى إظهار حلقي ومفيش غنة ظاهرة.'
+            ],
+            l2_q4: [
+                'برافو! النون المشددة في كلمة إنّا غنتها في أعلى مرتبة، أكمل ما تكون.',
+                'ناقصة دي للنون والميم الساكنتين المظهرتين، مش المشددتين.',
+                'أنقص ما تكون للنون والميم المتحركتين، والنون هنا مشددة.',
+                'أقل من الكاملة بتبقى في الإخفاء، مش في الحرف المشدد.'
+            ],
+            final_1: [
+                'صح! بعد الميم الساكنة جت باء، يبقى إخفاء شفوي.',
+                'الإدغام لازم يجي بعده ميم، وهنا الحرف باء.',
+                'الإظهار مع باقي الحروف، لكن هنا الحرف باء، فالحكم إخفاء.'
+            ],
+            final_2: [
+                'هنا بعد الميم الساكنة جت ميم متحركة، فمش إظهار.',
+                'الإخفاء للباء بس، وهنا الحرف ميم.',
+                'صح! ميم ساكنة وبعدها ميم متحركة، يبقى إدغام مثلين صغير.'
+            ],
+            final_3: [
+                'الإدغام محتاج ميم بعد الميم الساكنة، وهنا الحرف جيم.',
+                'صح! بعد الميم جت جيم، مش باء ولا ميم، يبقى إظهار شفوي.',
+                'الإخفاء مع الباء بس، وهنا الحرف جيم.'
+            ]
+        };
+        const QUIZ_DATA = {};
+
+        function renderQuizCard(qId, question, options, correctIndex, explanation) {
+            QUIZ_DATA[qId] = { explanation };
+            const buttonsHtml = options.map((opt, idx) => `
+                <button onclick="checkQuizAnswer('${qId}', ${idx}, ${correctIndex}, this)" 
+                        class="quiz-opt-${qId} text-right w-full p-3 rounded-xl border-2 border-slate-200 hover:border-azhar-400 bg-slate-50 hover:bg-white font-medium text-sm transition flex items-center justify-between">
+                    <span>${opt}</span>
+                    <span class="status-icon"></span>
+                </button>
+            `).join('');
+
+            return `
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <h4 class="font-bold text-slate-800 text-sm sm:text-base mb-3">${question}</h4>
+                    <div class="grid sm:grid-cols-2 gap-2.5">
+                        ${buttonsHtml}
+                    </div>
+                    <div id="feedback-${qId}" class="hidden mt-3 text-xs sm:text-sm font-bold p-3 rounded-xl"></div>
+                </div>
+            `;
+        }
+
+        function checkQuizAnswer(qId, selectedIdx, correctIdx, btnEl) {
+            const allBtns = document.querySelectorAll(`.quiz-opt-${qId}`);
+            const feedbackEl = document.getElementById(`feedback-${qId}`);
+            const explanation = (QUIZ_DATA[qId] && QUIZ_DATA[qId].explanation) || '';
+            const note = (QUIZ_NOTES[qId] && QUIZ_NOTES[qId][selectedIdx]) || '';
+
+            if (selectedIdx === correctIdx) {
+                allBtns.forEach((b, i) => {
+                    b.disabled = true;
+                    if (i === correctIdx) {
+                        b.className = `quiz-opt-${qId} text-right w-full p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-sm flex items-center justify-between`;
+                        b.querySelector('.status-icon').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                    }
+                });
+                feedbackEl.className = 'mt-3 text-xs sm:text-sm font-bold p-3 rounded-xl bg-emerald-100 text-emerald-900 block';
+                feedbackEl.textContent = '';
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid fa-star text-amber-500 ml-1';
+                feedbackEl.appendChild(icon);
+                feedbackEl.appendChild(document.createTextNode(' ' + explanation));
+                addScore(10, qId);
+                playSound('success');
+                speakEgyptian('برافو عليك يا بطل! إجابة صحيحة. ' + (note || explanation));
+            } else {
+                btnEl.className = `quiz-opt-${qId} text-right w-full p-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-900 font-medium text-sm flex items-center justify-between`;
+                btnEl.querySelector('.status-icon').innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-600"></i>';
+                feedbackEl.className = 'mt-3 text-xs sm:text-sm font-bold p-3 rounded-xl bg-rose-100 text-rose-800 block';
+                feedbackEl.textContent = note ? note + ' حاول مرة أخرى يا بطل!' : 'حاول مرة أخرى يا بطل! فكّر في القاعدة.';
+                playSound('error');
+                speakEgyptian((note ? note + ' ' : '') + 'حاول تاني يا بطل، فكر في القاعدة كويس!');
+            }
+        }
+
+        function simulateGhunnahTimer() {
+            const btn = document.getElementById('ghunnah-timer-btn');
+            const label = document.getElementById('timer-label');
+            if (!btn || btn.disabled) return;
+            
+            btn.disabled = true;
+            playSound('click');
+            speakEgyptian('واحد... اتنين... كده حركتين!');
+            label.textContent = "١ (قبض الإصبع)...";
+            
+            setTimeout(() => {
+                playSound('click');
+                label.textContent = "٢ (بسط الإصبع)...";
+            }, 650);
+
+            setTimeout(() => {
+                playSound('success');
+                label.textContent = "انتهى الزمن! (حركتان)";
+                btn.disabled = false;
+                setTimeout(() => {
+                    if (document.getElementById('timer-label')) {
+                        document.getElementById('timer-label').textContent = "أعد التجربة (حركتان)";
+                    }
+                }, 1500);
+            }, 1300);
+        }
+
+        function speakCurrentPage() {
+            const page = pages[currentPageIndex];
+            if (page && page.egyptianAudio) {
+                speakEgyptian(page.egyptianAudio);
+            }
+        }
+
+        // ==========================================
+        // 5. إدارة التنقل بين الصفحات والفهرس
+        // ==========================================
+        let currentPageIndex = 0;
+
+        function renderPage(autoSpeak = false) {
+            stopSpeech();
+            const page = pages[currentPageIndex];
+            const contentEl = document.getElementById('page-content');
+            const badgeEl = document.getElementById('chapter-badge');
+            const indicatorEl = document.getElementById('page-indicator');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const progressBar = document.getElementById('progress-bar');
+
+            // إعادة تفعيل حركة الانتقال
+            contentEl.classList.remove('page-transition');
+            void contentEl.offsetWidth;
+            contentEl.classList.add('page-transition');
+
+            contentEl.innerHTML = page.render();
+            if (typeof page.onMount === 'function') {
+                page.onMount();
+            }
+
+            badgeEl.textContent = page.badge;
+            indicatorEl.textContent = `صفحة ${currentPageIndex + 1} من ${pages.length}`;
+
+            prevBtn.disabled = currentPageIndex === 0;
+            nextBtn.disabled = currentPageIndex === pages.length - 1;
+
+            const progressPercent = ((currentPageIndex + 1) / pages.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            renderDots();
+            contentEl.scrollTop = 0;
+
+            if (autoSpeak && page.egyptianAudio) {
+                speakEgyptian(page.egyptianAudio);
+            }
+        }
+
+        function renderDots() {
+            const dotsContainer = document.getElementById('dots-container');
+            dotsContainer.innerHTML = pages.map((p, idx) => `
+                <button onclick="goToPage(${idx})" title="${p.title}" 
+                    class="h-2.5 rounded-full transition-all ${idx === currentPageIndex ? 'w-7 bg-azhar-600' : 'w-2.5 bg-slate-300 hover:bg-slate-400'}">
+                </button>
+            `).join('');
+        }
+
+        function nextPage() {
+            if (currentPageIndex < pages.length - 1) {
+                currentPageIndex++;
+                playSound('flip');
+                renderPage(true);
+            }
+        }
+
+        function prevPage() {
+            if (currentPageIndex > 0) {
+                currentPageIndex--;
+                playSound('flip');
+                renderPage(true);
+            }
+        }
+
+        function goToPage(index) {
+            if (index >= 0 && index < pages.length) {
+                currentPageIndex = index;
+                playSound('flip');
+                renderPage(true);
+                const modal = document.getElementById('toc-modal');
+                if (!modal.classList.contains('hidden')) {
+                    toggleTocModal();
+                }
+            }
+        }
+
+        function toggleTocModal() {
+            const modal = document.getElementById('toc-modal');
+            const list = document.getElementById('toc-list');
+            
+            if (modal.classList.contains('hidden')) {
+                list.innerHTML = pages.map((p, idx) => `
+                    <button onclick="goToPage(${idx})" class="w-full text-right p-3 rounded-2xl flex items-center justify-between transition ${idx === currentPageIndex ? 'bg-azhar-100 text-azhar-900 font-bold border border-azhar-300' : 'hover:bg-slate-100 text-slate-700'}">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-azhar-700">${idx + 1}</span>
+                            <div>
+                                <div class="text-sm font-bold">${p.title}</div>
+                                <div class="text-[11px] text-slate-500">${p.badge}</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-left text-xs text-slate-400"></i>
+                    </button>
+                `).join('');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // دعم التنقل بلوحة المفاتيح (الأسهم)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') nextPage();
+            if (e.key === 'ArrowRight') prevPage();
+        });
+
+        // تشغيل الصفحة الأولى عند التحميل
+        window.onload = () => {
+            renderPage();
+        };
+    </script>
+</body>
+</html>
